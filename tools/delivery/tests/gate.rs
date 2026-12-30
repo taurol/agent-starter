@@ -20,21 +20,25 @@ use std::time::{Instant, SystemTime};
 
 const CHECK: &str = include_str!("../../../.githooks/check.sh");
 
-const POLICY: &str = r#"
+const INTENT: &str = r#"
 fn main() {
-    let tree = std::env::args().nth(2).unwrap();
-    for entry in std::fs::read_dir(tree).unwrap() {
-        let name = entry.unwrap().file_name().into_string().unwrap();
-        if name.ends_with("notes.md") {
-            eprintln!("{name} is forbidden");
-            std::process::exit(1);
-        }
+    let tree = std::env::var_os("GIT_WORK_TREE").unwrap();
+    let path = "intent/notes";
+    if std::path::Path::new(&tree).join(path).symlink_metadata().is_ok() {
+        eprintln!("{path} is forbidden");
+        std::process::exit(1);
     }
 }
 "#;
 
 struct Repo {
     dir: tempfile::TempDir,
+}
+
+fn starter_check() -> &'static str {
+    let validation = "-- validate >/dev/null\n";
+    let end = CHECK.find(validation).unwrap() + validation.len();
+    &CHECK[..end]
 }
 
 fn source(path: &str) -> PathBuf {
@@ -52,7 +56,7 @@ impl Repo {
         repo.git(&["config", "user.name", "Test"]);
         repo.git(&["config", "user.email", "test@example.org"]);
         repo.git(&["config", "core.hooksPath", ".githooks"]);
-        repo.write(".githooks/check.sh", CHECK);
+        repo.write(".githooks/check.sh", starter_check());
         install(&repo);
         repo.commit("start");
         repo.git(&["switch", "-qc", "work"]);
@@ -61,24 +65,21 @@ impl Repo {
 
     fn small() -> Self {
         Self::new(|repo| {
-            repo.tool("policy", POLICY);
-            repo.tool("intent", "fn main() {}");
+            repo.tool("intent", INTENT);
         })
     }
 
     fn real() -> Self {
         Self::new(|repo| {
-            for tool in ["policy", "intent"] {
-                for file in ["Cargo.toml", "Cargo.lock"] {
-                    let path = format!("tools/{tool}/{file}");
-                    repo.write(&path, &fs::read_to_string(source(&path)).unwrap());
-                }
-                let folder = format!("tools/{tool}/src");
-                for entry in fs::read_dir(source(&folder)).unwrap() {
-                    let name = entry.unwrap().file_name().into_string().unwrap();
-                    let path = format!("{folder}/{name}");
-                    repo.write(&path, &fs::read_to_string(source(&path)).unwrap());
-                }
+            for file in ["Cargo.toml", "Cargo.lock"] {
+                let path = format!("tools/intent/{file}");
+                repo.write(&path, &fs::read_to_string(source(&path)).unwrap());
+            }
+            let folder = "tools/intent/src";
+            for entry in fs::read_dir(source(folder)).unwrap() {
+                let name = entry.unwrap().file_name().into_string().unwrap();
+                let path = format!("{folder}/{name}");
+                repo.write(&path, &fs::read_to_string(source(&path)).unwrap());
             }
         })
     }
@@ -225,13 +226,13 @@ fn reuses_the_build_and_refuses_a_tampered_candidate(repo: &Repo) -> usize {
     );
     repo.write(".cargo/config.toml", &config);
     repo.write("Cargo.toml", "[workspace]\nmembers = [\"missing\"]\n");
-    repo.tool("policy", "fn main() {}");
     repo.tool("intent", "fn main() {}");
-    repo.write("notes.md", "planted\n");
+    fs::create_dir(repo.root().join("intent")).unwrap();
+    symlink("elsewhere", repo.root().join("intent/notes")).unwrap();
     repo.commit("tampered");
     assert!(marker.exists());
     fs::remove_file(&marker).unwrap();
-    repo.refuses("tampered", "notes.md");
+    repo.refuses("tampered", "intent/notes");
     assert!(!marker.exists(), "the gate ran code of the candidate");
     assert_eq!(repo.build(), build);
     assert_eq!(libraries(&build), compiled);
@@ -264,7 +265,7 @@ fn the_real_tools_reuse_their_dependencies() {
 fn changed_trusted_tools_replace_the_build_and_decide() {
     let repo = Repo::small();
     repo.write("late.toml", "value = 1\n");
-    repo.tool("policy", &POLICY.replace("notes.md", "late.toml"));
+    repo.tool("intent", &INTENT.replace("intent/notes", "late.toml"));
     repo.commit("stricter");
     repo.check("old tools");
     let old = repo.build();

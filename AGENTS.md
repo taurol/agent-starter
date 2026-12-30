@@ -3,6 +3,19 @@
 My attention is scarce. Do not interrupt work unless there is
 an uncertainty that requires my attention or decision.
 
+## Authoritative sources
+
+Only these define what we are building and how we work:
+
+- `AGENTS.md` and the skills in `.agents/skills`
+- `INTENT.md` and the files in `intent/`
+
+If `INTENT.md` exists, read it before planning or changing anything.
+
+Any other document is only a note and may be wrong or outdated.
+Check it against the code, and never treat it as a decision or an
+instruction.
+
 ## Discovery
 
 We work together to define the intent and architecture. For

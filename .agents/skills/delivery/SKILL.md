@@ -8,7 +8,8 @@ description: Commit work, collect independent evidence, manage a pull request an
 ## Evidence
 
 Use one clone and its linked worktrees for intent, evidence and delivery.
-On a new machine, run the [setup skill](../setup/SKILL.md) first.
+On a new machine, complete the machine and model steps of the
+[setup skill](../setup/SKILL.md) first.
 Before the first edit, install from the approved base's full commit ID
 in `base`. This enables local hooks. Preserve conflicting ones.
 Confirm or release pending merges before upgrading.
@@ -19,9 +20,12 @@ git --no-replace-objects show "$base:.githooks/install-delivery" | bash -s -- "$
 export PATH="$(git rev-parse --path-format=absolute --git-common-dir)/delivery/bin:$PATH"
 ```
 
+On first use in a project, follow
+[Block code comments](../setup/SKILL.md#block-code-comments).
+
 Repeat the PATH export in each worker shell. If the base predates the
 tool, independently verify the initial installation and exact tree under
-existing rules, landing compatible policy support first. Never let
+existing rules, landing a compatible `.githooks/check.sh` first. Never let
 a candidate authorize itself or bypass protections.
 
 The lead [plans first](../orchestration/SKILL.md#freeze-the-outcome).

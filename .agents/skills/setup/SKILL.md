@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Prepare this starter on a machine and choose the model of each role. Use on first use of the starter, when the user wants to change models, or when a role's model is unavailable or out of usage.
+description: Prepare this starter on a machine, choose the model of each role and block code comments in a project. Use on first use of the starter, when starting the workflow in a project, when a project gains a language, when the user wants to change models, or when a role's model is unavailable or out of usage.
 ---
 
 # Setup
@@ -70,3 +70,28 @@ this clone, shared by its worktrees and never committed. Delivery uses
 them from the next `delivery candidate`. Issued attempts keep theirs.
 
 Finish with `roles validate` and show the user `roles show`.
+
+## Block code comments
+
+On first use in a project, write a check that rejects comments and docstrings
+in all its code, including styles and page templates. Use real parsers or the
+project's own tools, not text matching. Accept lines that a compiler or tool
+reads, such as a shebang or `/// <reference>`, and all other files.
+
+After installing delivery, end `.githooks/check.sh` with the check. Read
+regular files in `"$snapshot"` without following symlinks or executing files.
+Report path and line.
+Delivery exports the trusted base without installed dependencies. Install
+what the check needs in `"$scratch"`, from the check's own lockfile. Prefetch
+Cargo dependencies because delivery runs Cargo offline.
+
+Keep the starter's files out of the project's own linters, type checks and
+style scans.
+
+Plant a comment in each language, and lookalikes such as a URL in a string.
+Stage them and run `.githooks/check.sh "$(git write-tree)"`. From the checkout,
+pass the same tree to the script in a clean export outside the repository.
+
+Remove all comments found. Keep executable examples as tests, and move facts
+recorded nowhere else to a document. Confirm that build and tests still pass.
+Extend the check when the project gains a language.

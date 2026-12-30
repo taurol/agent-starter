@@ -9,7 +9,7 @@ use std::process::{Command, Output};
 use std::time::Instant;
 
 const CHECK: &str = ".githooks/check.sh";
-const BUILD_INPUTS: [&str; 11] = [
+const BUILD_INPUTS: [&str; 10] = [
     CHECK,
     ".cargo",
     "Cargo.lock",
@@ -20,7 +20,6 @@ const BUILD_INPUTS: [&str; 11] = [
     "tools/Cargo.lock",
     "tools/Cargo.toml",
     "tools/intent",
-    "tools/policy",
 ];
 const COMPILER: &str =
     r#"command -v cargo >/dev/null || PATH="$HOME/.cargo/bin:$PATH"; "${RUSTC:-rustc}" -vV"#;

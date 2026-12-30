@@ -24,7 +24,7 @@ model = "opus"
 effort = "medium"
 
 [roles.reviewer]
-model = "fable"
+model = "astra"
 effort = "high"
 
 [roles.verifier]

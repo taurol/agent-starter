@@ -24,6 +24,5 @@ snapshot_git() {
 snapshot_git read-tree "$tree"
 snapshot_git checkout-index --all --prefix="$snapshot/"
 
-cargo run --quiet --locked --manifest-path tools/policy/Cargo.toml -- check "$snapshot"
 GIT_DIR="$git_dir" GIT_WORK_TREE="$snapshot" \
   cargo run --quiet --locked --manifest-path tools/intent/Cargo.toml -- validate >/dev/null
