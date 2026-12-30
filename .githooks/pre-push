@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+check="$(dirname "${BASH_SOURCE[0]}")/check.sh"
+declare -A checked=()
+while read -r _ object _ _; do
+  if [[ $object =~ ^0+$ ]]; then
+    continue
+  fi
+  tree=$(git rev-parse --verify "$object^{tree}")
+  if [[ -z ${checked[$tree]-} ]]; then
+    "$check" "$tree" </dev/null
+    checked[$tree]=1
+  fi
+done

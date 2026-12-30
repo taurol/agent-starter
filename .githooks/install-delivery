@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+fail() {
+  echo "install-delivery: $1" >&2
+  exit 1
+}
+
+read_hooks_path() {
+  local status=0
+  hooks_path=$(git config "$@" --get core.hooksPath) || status=$?
+  ((status <= 1)) || fail "cannot read core.hooksPath"
+  ((status == 1)) || [[ $hooks_path == .githooks ]] ||
+    fail "core.hooksPath is already set to '$hooks_path', not .githooks"
+  return "$status"
+}
+
+require_no_active_hooks() {
+  local hook
+  for hook in "$common"/hooks/{*,.[!.]*}; do
+    if [[ -f $hook && -x $hook && $hook != *.sample ]]; then
+      fail "$hook is active and .githooks would disable it"
+    fi
+  done
+}
+
+require_hooks() {
+  local file
+  [[ ! -L $checkout/.githooks ]] || fail "$checkout/.githooks is a symbolic link"
+  for file in pre-commit pre-push check.sh; do
+    [[ $(snapshot_git ls-tree "$commit" -- ".githooks/$file") == 100755* ]] ||
+      fail "$commit has no executable .githooks/$file"
+    [[ -f $checkout/.githooks/$file && ! -L $checkout/.githooks/$file ]] ||
+      fail "$checkout/.githooks/$file is not a regular file"
+    [[ -x $checkout/.githooks/$file ]] || fail "$checkout/.githooks/$file is not executable"
+    cmp -s "$snapshot/.githooks/$file" "$checkout/.githooks/$file" ||
+      fail "$checkout/.githooks/$file differs from $commit"
+  done
+}
+
+snapshot_git() {
+  GIT_OBJECT_DIRECTORY="$objects" git -C "$snapshot" --attr-source="$empty_tree" \
+    -c core.attributesFile=/dev/null "$@"
+}
+
+main() {
+  [[ $# == 1 && $1 =~ ^([0-9a-f]{40}|[0-9a-f]{64})$ ]] ||
+    fail "usage: install-delivery <trusted-full-commit-id>"
+  commit=$1
+  common=$(git rev-parse --path-format=absolute --git-common-dir)
+  checkout=$(git rev-parse --path-format=absolute --show-toplevel)
+  objects=$(git rev-parse --path-format=absolute --git-path objects)
+  format=$(git rev-parse --show-object-format)
+  read_hooks_path || true
+  activate=
+  if ! read_hooks_path --local; then
+    require_no_active_hooks
+    activate=1
+  fi
+  mapfile -t local_vars < <(git rev-parse --local-env-vars)
+  unset "${local_vars[@]}" GIT_CEILING_DIRECTORIES
+  export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_ATTR_NOSYSTEM=1
+  command -v cargo >/dev/null || PATH="$HOME/.cargo/bin:$PATH"
+
+  bin="$common/delivery/bin"
+  [[ ! -L $common/delivery && ! -L $bin ]] || fail "$bin must not contain symbolic links"
+  [[ ! -d $bin/delivery || -L $bin/delivery ]] || fail "$bin/delivery is a directory"
+
+  staged=
+  scratch=$(mktemp -d)
+  trap 'rm -rf "$scratch" ${staged:+"$staged"}' EXIT
+  scratch=$(cd "$scratch" && pwd -P)
+  if git -C "$scratch" rev-parse --git-dir >/dev/null 2>&1; then
+    fail "TMPDIR must be outside every Git repository"
+  fi
+
+  snapshot="$scratch/tree"
+  git init --quiet --template= --object-format="$format" "$snapshot"
+  empty_tree=$(git -C "$snapshot" hash-object -t tree /dev/null)
+  [[ $(snapshot_git cat-file -t "$commit") == commit ]] || fail "$commit is not a commit"
+  for file in Cargo.toml Cargo.lock; do
+    [[ $(snapshot_git ls-tree "$commit" -- "tools/delivery/$file") == 100* ]] ||
+      fail "$commit has no tools/delivery/$file"
+  done
+  snapshot_git read-tree "$commit"
+  snapshot_git checkout-index --all
+  require_hooks
+
+  cd "$snapshot"
+  cargo install --quiet --offline --locked --path tools/delivery --bin delivery \
+    --target-dir "$scratch/target" --root "$scratch/install"
+
+  mkdir -p "$bin"
+  staged=$(mktemp "$bin/.delivery.XXXXXX")
+  install -m 755 "$scratch/install/bin/delivery" "$staged"
+  [[ -z $activate ]] || git config --file "$common/config" core.hooksPath .githooks
+  mv -fT "$staged" "$bin/delivery"
+  echo "$bin/delivery"
+}
+
+main "$@" </dev/null
