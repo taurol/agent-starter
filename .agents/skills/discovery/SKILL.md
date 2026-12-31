@@ -1,41 +1,68 @@
 ---
 name: discovery
-description: Settle intent, architecture and acceptance criteria when the user brings an idea or changes direction.
+description: Establish project and feature intent before implementation. Use without being asked when the user brings an idea or changes direction, or when project intent or a material decision is missing or conflicts with a request.
 ---
 
 # Discovery
 
-Read current project and relevant feature intent. Separate the user's
-decisions from assumptions. Challenge premises, contradictions and
-overlooked dependencies. Check versions and test consequential
-assumptions in small, isolated experiments. Group independent questions.
+## Find what is missing
 
-Settle architecture separately from product intent. For each structural
-choice, name its assumptions, a breaking scenario and observable
-consequences.
+Compare the request with the decisions in `INTENT.md` and the intent of the
+features involved, taken together. A decision counts in any of these records.
 
-For each feature, ask whether a promise could break when requests run at
-the same time, a call fails or repeats, time passes or the process
-crashes. If so, settle its [simulation](../verification/simulation.md)
-before implementation. If not, say why.
+Missing behavior or a material decision is a gap. A missing heading or test
+plan alone is no reason to ask again. Derive the tests and judges yourself
+once the agreed outcome is clear. Check what any other missing detail would
+change before settling it yourself.
 
-Agree on observable outcomes, exclusions, what would disprove each outcome
-and who judges it. [Freeze them](../orchestration/SKILL.md#freeze-the-outcome)
-before implementation. Only the user can change them.
+- **No project intent:** discover the project and its first feature together.
+  In an existing project, draft from what is there and mark every inference
+  for the user to confirm.
+- **No feature intent, or a material product or structural choice still
+  open:** discover only what is missing.
+- **Conflict:** show the user the agreed decision, the request, what each
+  choice changes and, when possible, the exact text you propose, so that one
+  answer settles it. Update the intent before dependent work.
+- **Covered and requested:** build it without asking again.
 
-## Preserve intent
+Discover features as they are needed, not the whole product upfront. Continue
+unaffected work meanwhile.
 
-Keep the user's purpose, durable constraints and lasting architecture in
-approved intent. Remove superseded wording. Disclose lost or narrowed
-promises before requesting approval.
+## Explore
 
-Below, `intent` means `cargo run --quiet --locked --manifest-path tools/intent/Cargo.toml --`.
-Run `intent propose <operations>`. Send its entire nonempty output
-verbatim as the final message, with explanations in an earlier one.
-After a plain Yes, save the same operations with
-`intent --base <revision> -m <decision> <operations>`. If nothing is
-printed, save directly. If wording or intent changed, propose again.
+Separate the user's decisions from assumptions. Test consequential assumptions
+in small, isolated experiments. Ask independent questions together, each with
+your recommendation.
 
-Keep intent commits intact until delivery. After each, give a fresh
-[intent-gaps reviewer](../intent-gaps/SKILL.md) the original decisions
-and committed revision. Resolve consequential gaps before relying on it.
+Settle architecture separately from product intent. For each open structural
+choice, name its assumptions, a scenario that breaks it and what would then be
+observed.
+
+If simultaneous requests, failed or repeated calls, passing time or a crash
+could break an outcome, decide before implementation how to reproduce that,
+with [simulation](../verification/simulation.md) where ordinary tests cannot.
+
+## Propose
+
+Once enough is settled, propose everything together in one message, without
+waiting to be asked:
+
+- The exact text of each new or changed project and feature intent, naming
+  any agreed promise it drops or narrows.
+- What will be built now, and what will not.
+- How each outcome will be shown, and which ones only the user can judge.
+
+Agreement in any words covers everything proposed. Silence is not agreement,
+and agreement to part covers only that part. If the user agrees but asks for a
+change, make only that change, save it and show the result. If the change
+leaves something open, ask first. Only the user can change what was agreed.
+
+## Save intent
+
+Use [the template](assets/intent.md) for `INTENT.md` and
+`intent/<feature>.md`. What to build now belongs in the
+[handoff](../orchestration/SKILL.md#keep-one-handoff), not in the intent.
+
+Commit intent separately from code. Then give a fresh
+[intent-gaps reviewer](../intent-gaps/SKILL.md) the commit and the user's
+original words. Resolve consequential gaps before relying on it.

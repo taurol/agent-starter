@@ -1,7 +1,23 @@
-# <Name>
+# <Project or feature name>
 
 ## Purpose
 
-## Desired outcome
+<Project: why the product exists. Feature: why this capability exists.>
 
-## Non-goals
+## Scope
+
+<Project: product-wide decisions and boundaries. Feature: specific behavior
+and interactions, including failures.>
+
+## Architecture
+
+<Project: lasting structural decisions. Feature: decisions specific to it.>
+
+## Success
+
+<Project: overall product outcomes. Feature: observable acceptance criteria.
+Name any that only the user can judge.>
+
+## Exclusions
+
+<What the product or this feature deliberately leaves out.>

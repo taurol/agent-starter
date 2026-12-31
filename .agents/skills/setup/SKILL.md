@@ -1,97 +1,66 @@
 ---
 name: setup
-description: Prepare this starter on a machine, choose the model of each role and block code comments in a project. Use on first use of the starter, when starting the workflow in a project, when a project gains a language, when the user wants to change models, or when a role's model is unavailable or out of usage.
+description: Choose the model of each role and build the deterministic checks a project needs. Use on first use in a project. Later, revisit only what changed, such as a new language, a new risk, a role's unavailable model or a user request.
 ---
 
 # Setup
 
-Below, `roles` means `cargo run --quiet --locked --manifest-path tools/roles/Cargo.toml --`.
+Work from the project root. In a new project, initialize Git and commit the
+starter first. In an existing project, keep its instructions, intent, hooks,
+checks and CI. Show the user any conflict with the starter and let them choose.
 
-## Check the machine
-
-For a model change alone, skip to the next section. Check, and tell the
-user what is missing and how to install it. Install nothing without
-their approval.
-
-- Linux 5.11 or later, Bash 4.4 or later and coreutils.
-- Git 2.41 or later.
-- `cargo` and `rustc` 1.90 or later, and a C compiler as `cc`.
-- `/usr/bin/bwrap` at that exact path. It must also start:
-  `/usr/bin/bwrap --unshare-user --unshare-all --ro-bind / / /usr/bin/true`.
-
-Then fill the cargo cache, because the delivery tool installs offline:
-
-```bash
-(
-  set -e
-  for manifest in tools/*/Cargo.toml; do
-    cargo fetch --locked --manifest-path "$manifest"
-  done
-)
-```
+Choose models before the first delegation. Choose checks once the project's
+intent and stack are agreed.
 
 ## Choose the models
 
-Call T3's `orchestrator_capabilities` and run `roles show`. Consider only
-providers with `canRunChildTask` true. Where it counts `omittedModels`,
-call it again with the `search` argument to find them.
+`roles` means `cargo run --quiet --locked --manifest-path tools/roles/Cargo.toml --`.
+If Rust is missing, ask the user before installing it.
 
-Recommend one available model and effort for every role. Keep the current
-one where it is available and has usage left. No tool reads the usage
-left. Go by what the user says or by a failed delegation.
+1. Run `roles show` and T3's `orchestrator_capabilities`. Use only providers
+   with `canRunChildTask` true and models T3 lists. Find `omittedModels` with
+   its `search` argument.
+2. Recommend a model and effort for each affected role, and keep selections
+   that work. Prefer a reviewer and a verifier that differ from the
+   implementer's model. DeepSeek needs effort `high` or above.
+3. Show the user all proposed changes and reasons together. Apply only what
+   they choose, with the exact IDs from T3. Omit the last argument if the
+   model has no effort option.
 
-- `implementer` writes the changes.
-- `reviewer` judges architecture, correctness and complexity.
-- `verifier` designs probes and tests the promises.
-- `intent-reviewer` compares saved intent with the user's decisions.
-- `delivery` runs the merge steps.
-- `researcher` investigates sources.
+   ```bash
+   roles set <role> <provider> <model> [<option>=<effort>]
+   ```
 
-Prefer a reviewer and a verifier that each differ from the implementer's
-model, so that they do not share its blind spots. DeepSeek models need
-effort `high`, `xhigh` or `max`.
+4. Run `roles validate` and show the user `roles show`. Validation reads only
+   the settings files. Whether a model can run comes from T3.
 
-Ask the user once for all roles together, showing the current model, your
-recommendation and the reason. Change overrides only on their choice,
-never on your own initiative.
+Changes apply to this clone and its worktrees and are never committed.
+`roles reset <role>` undoes one.
 
-## Save
+## Build the project's checks
 
-For each role the user changed, copy the provider instance, model, and
-effort option ID and value exactly from T3. Models list other options
-too. Omit the last argument if the model has no effort option.
+A check is a deterministic program, such as a script, test or linter. Tell the
+user what needs human judgment.
 
-```bash
-roles set <role> <provider> <model> [<option>=<effort>]
-```
+First find what the project already enforces, and where. Recommend checks that
+fit the project's stack and intent, including these:
 
-`roles reset <role>` returns to the project's model. Overrides stay in
-this clone, shared by its worktrees and never committed. Delivery uses
-them from the next `delivery candidate`. Issued attempts keep theirs.
+- **Everything in the message:** a message never sends the user to a document
+  for information.
+- **No code comments:** no comments or docstrings in source code, except lines
+  a tool needs. Use language parsers. Never reject documents.
+- **Approved intent only:** saved intent is the text the user agreed to, plus
+  only the changes they asked for.
+- **Checked delivery:** only the exact version that was independently reviewed
+  and tested is merged, onto the target it was checked against.
 
-Finish with `roles validate` and show the user `roles show`.
+Tell the user what each would block, what it would miss and how it could be
+bypassed. Instructions alone are guidance, so never call them enforcement.
+During setup, build only the checks the user picks.
 
-## Block code comments
+Connect each check to the action it should block and keep existing checks
+working. Prove it in an isolated copy by trying that action with a violation
+and with ordinary work.
 
-On first use in a project, write a check that rejects comments and docstrings
-in all its code, including styles and page templates. Use real parsers or the
-project's own tools, not text matching. Accept lines that a compiler or tool
-reads, such as a shebang or `/// <reference>`, and all other files.
-
-After installing delivery, end `.githooks/check.sh` with the check. Read
-regular files in `"$snapshot"` without following symlinks or executing files.
-Report path and line.
-Delivery exports the trusted base without installed dependencies. Install
-what the check needs in `"$scratch"`, from the check's own lockfile. Prefetch
-Cargo dependencies because delivery runs Cargo offline.
-
-Keep the starter's files out of the project's own linters, type checks and
-style scans.
-
-Plant a comment in each language, and lookalikes such as a URL in a string.
-Stage them and run `.githooks/check.sh "$(git write-tree)"`. From the checkout,
-pass the same tree to the script in a clean export outside the repository.
-
-Remove all comments found. Keep executable examples as tests, and move facts
-recorded nowhere else to a document. Confirm that build and tests still pass.
-Extend the check when the project gains a language.
+If a check blocks legitimate work, propose fixing or removing it instead of
+adding an exception.

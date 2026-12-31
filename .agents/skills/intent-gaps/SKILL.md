@@ -1,27 +1,22 @@
 ---
 name: intent-gaps
-description: Read-only review after each intent commit. The lead assigns a fresh reviewer the reported revision, the user's original instructions and relevant decisions.
+description: Review committed intent against the user's instructions and decisions. Read-only, after each intent commit.
 ---
 
-## Identify intent gaps
+# Intent gaps
 
-After each intent commit, independently review the changes
-against the user's instructions and current project and
-feature intents.
+Compare the committed intent with the user's instructions and with related
+project and feature intents. Look for:
 
-Identify:
+- Lost or weakened requirements, or a lost motivation.
+- Assumptions and scope the user did not approve, including a vision treated
+  as permission to build.
+- Purpose, observable behavior, exclusions or material structural choices that
+  no record settles for a feature about to be built.
+- Outcomes too unclear to derive tests from. A missing heading or test plan
+  alone is not a finding.
+- Contradictions between intents, or decisions the change invalidates.
+- Other missing decisions that could materially affect the outcome.
 
-- Lost or weakened requirements.
-- Unapproved assumptions and scope expansion.
-- Contradictions between intents.
-- Decisions invalidated by the change.
-- Missing decisions that could materially affect the outcome.
-- Changes that undermine the original motivation.
-
-Investigate related intents, including implicit dependencies.
-
-Report each finding with supporting evidence, its consequences,
-and a recommendation.
-
-Do not modify intent or resolve product decisions yourself.
-Return findings to the lead agent.
+Report each finding to the lead with its evidence, consequences and a
+recommendation. Do not edit intent or settle product decisions.

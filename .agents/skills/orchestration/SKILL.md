@@ -1,65 +1,72 @@
 ---
 name: orchestration
-description: Lead T3 work from a frozen plan through delegation, independent review, corrections and delivery.
+description: Lead T3 work from approved intent through delegation, independent review, corrections and delivery.
 ---
 
 # Orchestration
 
-## Freeze the outcome
+## Confirm the intent
 
-Before delegating implementation, use the [trusted tool](../delivery/SKILL.md#evidence)
-to run `delivery plan <target> <file>` on a temporary JSON array outside
-the checkout. Prefix each falsifiable outcome.
+Name the approved project and feature decisions that cover the work, and what
+the user asked to build now. If a material decision is missing or in conflict,
+or what to build is unclear, start [discovery](../discovery/SKILL.md) before any
+dependent assignment.
 
-- `probe:` for every executable promise, including file contents and observable consequences of architecture.
-- `architecture:` for structural judgments.
-- `review:` for other inspected judgments.
-- `user:` only for judgments reserved to the user.
+List the agreed outcomes so that each could be proven false. Decide yourself
+how to test each one, and mark it as judged by a test, a review or the user.
+Test whatever can be run. Leave to the user only what they alone can judge.
 
-Both roles must fill `counterexample` for each `probe:` or `architecture:` pass.
+## Keep one handoff
 
-Keep the plan ID. Put its exact standalone `delivery build <id>` line in
-every implementer's first assignment. Extend plans only for additions.
-Reconcile changed decisions with the original promises before resuming.
-Preserve unresolved findings across handoffs.
+Only the lead updates the handoff in the PR, or in T3 until the PR opens.
+Record scope, approved intent, head and target, owners of work and open
+findings, and evidence and clearances by commit. Omit secrets. Keep private
+conversation in T3.
+
+On resume or worker change, verify the handoff against Git and T3. Keep
+settled decisions. A clearance applies only to the commit it names.
 
 ## Assign work
 
-Resolve each role with `cargo run --quiet --locked --manifest-path tools/roles/Cargo.toml -- resolve <role>`.
-Use its model and effort in T3. Distinguish selection from confirmed execution.
+Delegate through T3 with the exact target printed by
+`cargo run --quiet --locked --manifest-path tools/roles/Cargo.toml -- resolve <role>`.
+Use the `intent-reviewer` role for intent gaps. If a target is unavailable,
+follow [setup](../setup/SKILL.md).
 
-Direct each worker to read [worker.md](worker.md) first. Give scope,
-constraints, original decisions, success criteria and sources.
-Use fresh workers unless retained context helps a correction.
+Tell each worker to read [worker.md](worker.md) first. Give scope,
+constraints, the intent records, the user's original decisions, the outcomes,
+any open findings and sources.
 
-Parallelize independent work, isolate conflicting writes and redirect
-affected workers when direction changes.
+Work on a branch, never directly on the target. Run independent work in
+parallel and isolate conflicting writes. Use fresh workers unless a correction
+needs the earlier context.
 
-## Challenge the result
+## Clear and deliver
 
-Review independently deliverable units and the integrated result.
-A separate [verifier](../verification/SKILL.md) designs probes and faults
-from the user's promises, before seeing the implementation where feasible.
+1. The implementer hands off a tested commit that includes the latest target
+   and all permanent tests, with the inputs for a pull request.
+2. If the remote supports pull requests, push and open or update one from those
+   inputs. Watch CI and feedback yourself while the roles work.
+3. Assign that commit at the same time to a fresh
+   [reviewer](../verification/SKILL.md#review) and a fresh
+   [verifier](../verification/SKILL.md#test). Neither implemented it or changes it.
+4. Send defects and tests worth keeping to the implementer, and missing
+   evidence to the verifier. Only the role that raised a finding can clear it,
+   with new evidence. When a correction fails, reassess its premise.
+5. Show the user the outcomes only they can judge and get their agreement, in
+   any words.
+6. Assign [delivery](../delivery/SKILL.md) only when both roles cleared the
+   same commit, required checks pass, every outcome is confirmed by its judge
+   and no finding is open. Give it the exact commit, target revision and
+   clearances.
 
-For [final clearance](../delivery/SKILL.md#clearance), use fresh workers
-who did not implement the change. Both block on missing outcomes,
-executable promises not labeled `probe:` or a missing
-[simulation](../verification/simulation.md) where one applies.
-The verifier examines behavior, the reviewer
-[architecture](../verification/SKILL.md#judge-architecture), correctness,
-invented constraints, complexity and tests that broken behavior could pass.
+If the commit or the target changes, repeat from step 1. Both roles must clear
+the new commit, and [each decides](../verification/SKILL.md#test) which of its
+own evidence still applies. Ask the user again only if the change affects what
+they judged.
 
-## Correct and repeat
-
-Keep retrying autonomously without stopping at each step. Record every
-failure. Involve the user only for consequential decisions.
-
-Return defects to implementers and evidence gaps to verification.
-Only the raising role can clear a finding, with new evidence. The lead
-cannot waive it.
-
-After two failed corrections on one premise, test it directly. After
-three failed rounds, reassess the approach.
-
-After changes, both roles may focus on the delta but must explicitly
-clear the full integrated tree again. Delegate delivery once all clears.
+When the same failure keeps coming back, around three times or sooner if the
+pattern is clear, have the implementer add a deterministic regression check
+where feasible. Only new project-wide enforcement, such as a hook, policy or
+merge gate, goes through [setup](../setup/SKILL.md#build-the-projects-checks)
+for the user's choice.
