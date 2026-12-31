@@ -9,6 +9,14 @@ Work from the project root. In a new project, initialize Git and commit the
 starter first. In an existing project, keep its instructions, intent, hooks,
 checks and CI. Show the user any conflict with the starter and let them choose.
 
+Before removing or replacing a check, explain what protection would disappear
+and let the user keep, replace or drop it. Turn on the bundled intent hook
+unless the user declines.
+
+Do that before saving any intent, with `git config core.hooksPath .githooks`.
+That turns off hooks kept elsewhere, so if the project already has hooks, skip
+the command and run `.githooks/pre-commit` from its own pre-commit hook.
+
 Choose models before the first delegation. Choose checks once the project's
 intent and stack are agreed.
 
@@ -50,13 +58,13 @@ fit the project's stack and intent, including these:
 - **No code comments:** no comments or docstrings in source code, except lines
   a tool needs. Use language parsers. Never reject documents.
 - **Approved intent only:** saved intent is the text the user agreed to, plus
-  only the changes they asked for.
+  only the changes they asked for. The bundled intent hook covers part of this.
 - **Checked delivery:** only the exact version that was independently reviewed
   and tested is merged, onto the target it was checked against.
 
 Tell the user what each would block, what it would miss and how it could be
 bypassed. Instructions alone are guidance, so never call them enforcement.
-During setup, build only the checks the user picks.
+During setup, build only the checks the user picks, besides the bundled hook.
 
 Connect each check to the action it should block and keep existing checks
 working. Prove it in an isolated copy by trying that action with a violation

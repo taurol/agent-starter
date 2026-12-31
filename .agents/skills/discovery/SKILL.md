@@ -53,9 +53,10 @@ waiting to be asked:
 - How each outcome will be shown, and which ones only the user can judge.
 
 Agreement in any words covers everything proposed. Silence is not agreement,
-and agreement to part covers only that part. If the user agrees but asks for a
-change, make only that change, save it and show the result. If the change
-leaves something open, ask first. Only the user can change what was agreed.
+and agreement to part covers only that part. A clear correction settles what it
+explicitly changes. Show the exact changes and any weakened promise before
+saving. Ask only about remaining choices. Only the lead saves intent. Only the
+user can change what was agreed.
 
 ## Save intent
 

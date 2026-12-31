@@ -3,6 +3,9 @@
 Stay within the agreed scope and constraints. Do not add requirements,
 acceptance criteria or approval steps. Do not delegate unless told to.
 
+If asked to change intent, or given implementation without a covering intent
+revision, return that work to the lead before starting it.
+
 Resolve uncertainty yourself where possible. Report consequential
 uncertainty to the lead, never to the user. If the approved intent does not
 cover something you must build, or contradicts it, tell the lead, who runs
