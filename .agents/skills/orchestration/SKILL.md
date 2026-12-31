@@ -52,13 +52,17 @@ needs the earlier context.
    [verifier](../verification/SKILL.md#test). Neither implemented it or changes it.
 4. Send defects and tests worth keeping to the implementer, and missing
    evidence to the verifier. Only the role that raised a finding can clear it,
-   with new evidence. When a correction fails, reassess its premise.
+   with new evidence. When a correction fails, reassess its premise. A finding
+   blocks only if an agreed outcome fails or someone could plausibly be harmed.
+   Record the rest in the handoff and tell the user. After two rounds of
+   corrections on the same part, stop patching: simplify it, remove it or ask
+   the user.
 5. Show the user the outcomes only they can judge and get their agreement, in
    any words.
 6. Assign [delivery](../delivery/SKILL.md) only when both roles cleared the
    same commit, required checks pass, every outcome is confirmed by its judge
-   and no finding is open. Give it the exact commit, target revision and
-   clearances.
+   and no blocking finding is open. Give it the exact commit, target revision
+   and clearances.
 
 If the commit or the target changes, repeat from step 1. Both roles must clear
 the new commit, and [each decides](../verification/SKILL.md#test) which of its

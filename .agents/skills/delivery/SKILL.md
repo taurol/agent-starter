@@ -8,8 +8,9 @@ description: Merge a cleared commit and confirm exactly what landed.
 Start only when the lead assigns a cleared commit with its target revision.
 
 1. Confirm that the reviewer and the verifier both cleared that exact commit,
-   no finding is open, required checks pass on it and neither the commit nor
-   the target has changed. Otherwise return to the lead without merging.
+   no blocking finding is open, required checks pass on it and neither the
+   commit nor the target has changed. Otherwise return to the lead without
+   merging.
 2. Squash through T3 with the cleared commit as `expectedHeadSha` and auto
    merge off. Without a pull request, squash locally and push if there is a
    remote.

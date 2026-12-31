@@ -51,6 +51,7 @@ on them.
 Give each outcome's commit, steps, observation and result: pass, fail or
 unknown. Mark reused evidence with its original commit and your reason. A
 setup error is unknown. For each pass, name what would have shown the promise
-to be false. Include failures that a retry passed.
+to be false. Include failures that a retry passed. Mark each finding as
+blocking or as one that can wait.
 
 Never weaken an outcome or fix the implementation yourself.
