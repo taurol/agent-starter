@@ -174,13 +174,7 @@ pub fn project(text: &str) -> Result<Selections, String> {
     Ok(selections)
 }
 
-pub fn overlay(selections: &mut Selections, common: &Path) -> Result<(), String> {
-    let local = overrides(&Local::path(common), |role| selections.contains_key(role))?;
-    selections.extend(local);
-    Ok(())
-}
-
-fn overrides(path: &Path, wanted: impl Fn(&str) -> bool) -> Result<Selections, String> {
+fn overrides(path: &Path) -> Result<Selections, String> {
     let error = |e: String| format!("{}: {e}", path.display());
     let text = match fs::read_to_string(path) {
         Err(e) if e.kind() == ErrorKind::NotFound => String::new(),
@@ -189,7 +183,6 @@ fn overrides(path: &Path, wanted: impl Fn(&str) -> bool) -> Result<Selections, S
     let table: toml::Table = toml::from_str(&text).map_err(|e| error(e.to_string()))?;
     table
         .into_iter()
-        .filter(|(role, _)| wanted(role))
         .map(|(role, value)| {
             let selection: Selection = value
                 .try_into()
@@ -214,7 +207,7 @@ impl Local {
 
     pub fn read(common: &Path) -> Result<Self, String> {
         let path = Self::path(common);
-        let roles = overrides(&path, |_| true)?;
+        let roles = overrides(&path)?;
         Ok(Self { path, roles })
     }
 

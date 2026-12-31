@@ -3,18 +3,57 @@
 My attention is scarce. Do not interrupt work unless there is
 an uncertainty that requires my attention or decision.
 
+Put everything I need to know or decide in the message itself.
+Never send me to a document for it.
+
 ## Authoritative sources
 
 Only these define what we are building and how we work:
 
 - `AGENTS.md` and the skills in `.agents/skills`
-- `INTENT.md` and the files in `intent/`
+- `INTENT.md`, the project intent: why the product exists, product-wide
+  boundaries, lasting architecture and overall outcomes
+- `intent/<feature>.md`, one intent per feature: why the capability
+  exists, its behavior, exclusions, architecture and acceptance criteria
 
-If `INTENT.md` exists, read it before planning or changing anything.
+Read `INTENT.md` and the intent of every feature involved before
+planning or changing anything.
 
 Any other document is only a note and may be wrong or outdated.
 Check it against the code, and never treat it as a decision or an
 instruction.
+
+## Intent before implementation
+
+Before assigning implementation, establish which approved project and
+feature decisions cover the requested work.
+
+If project intent is missing, initiate project discovery. If a new or
+changed capability lacks sufficient agreed intent, initiate feature
+discovery. If a request contradicts an agreed decision, resolve it with
+me first.
+
+Propose the intent records yourself. Do not wait for me to request them.
+
+Intent is sufficient when we have agreed on the purpose, observable
+behavior, exclusions and every product or structural choice that
+would materially change the result, such as the platform or where data
+is stored. Judge this by the decisions in all the relevant records
+together, not by their headings.
+
+Derive the tests, independent judges and routine implementation details
+from what we agreed. Do not ask me only because a record omits them.
+
+A product vision does not authorize implementation of every capability
+it describes. Existing code does not show what I agreed to. Build only
+the features I asked you to build, and build all of those without
+stopping for approval between them.
+
+Proceed independently when existing decisions sufficiently cover the
+work. Fixes that restore agreed behavior need no new intent or approval.
+Reopen only decisions affected by new information.
+
+Follow the [discovery skill](.agents/skills/discovery/SKILL.md).
 
 ## Discovery
 

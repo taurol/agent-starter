@@ -56,8 +56,10 @@ fn resolves_provider_specific_targets_from_a_subdirectory() {
     let repo = repo(CONFIG);
     let nested = repo.path().join("src/deep");
     fs::create_dir_all(&nested).unwrap();
-    let out = run(&nested, env!("CARGO_BIN_EXE_roles"), &["validate"]);
-    assert!(out.status.success(), "{out:?}");
+    assert_eq!(
+        accepted(&nested, &["validate"]),
+        "6 roles have valid settings, T3 availability not checked\n"
+    );
 
     let target = |provider: &str, model: &str, options: Value| {
         json!({

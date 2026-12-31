@@ -7,7 +7,7 @@ use std::process::{Command, ExitCode};
 use std::{env, fs};
 
 const HELP: &str = "\
-roles validate        Check the project settings and the local overrides
+roles validate        Check the settings files only, not whether T3 can run the models
 roles resolve <role>  Print the T3 delegate target as JSON, e.g. roles resolve reviewer
 roles show            Print the model of every role and where it is set
 roles set <role> <provider> <model> [<option>=<effort>]
@@ -110,7 +110,10 @@ fn run() -> Result<(), String> {
     let args: Vec<_> = args.iter().map(String::as_str).collect();
     match args.as_slice() {
         [] | ["-h" | "--help"] => println!("{HELP}"),
-        ["validate"] => println!("{} roles validated", effective()?.0.len()),
+        ["validate"] => println!(
+            "{} roles have valid settings, T3 availability not checked",
+            effective()?.0.len()
+        ),
         ["resolve", role] => {
             let (selections, _) = effective()?;
             let selection = selections
