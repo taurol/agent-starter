@@ -134,6 +134,13 @@ and delivery to specialized subagents.
 Review and verification must be independent of the agent
 that implemented the changes.
 
+Ask me before a role is first used, when its model, effort or
+fallback would change, and when it has no usable approved choice.
+Follow the [setup skill](.agents/skills/setup/SKILL.md). Never switch
+models silently. Ask me too about unresolved material scope, a weakened
+promise or new project-wide enforcement. Prefer executable checks
+wherever possible, and keep routine fixes autonomous.
+
 You may interrupt, redirect, or cancel delegated work
 whenever necessary.
 
