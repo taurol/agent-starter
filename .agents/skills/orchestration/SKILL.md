@@ -10,7 +10,9 @@ description: Lead T3 work from approved intent through delegation, independent r
 Name the approved project and feature decisions that cover the work, and what
 the user asked to build now. If a material decision is missing or in conflict,
 or what to build is unclear, start [discovery](../discovery/SKILL.md) before any
-dependent assignment.
+dependent assignment. Ask the user about unresolved material scope or any
+promise that would be weakened. Handle routine checks and
+fixes yourself.
 
 List the agreed outcomes so that each could be proven false. Decide yourself
 how to test each one, and mark it as judged by a test, a review or the user.
@@ -35,8 +37,22 @@ observation is due, get its judgment and record it.
 
 Delegate through T3 with the exact target printed by
 `cargo run --quiet --locked --manifest-path tools/roles/Cargo.toml -- resolve <role>`.
-Use the `intent-reviewer` role for intent gaps. If a target is unavailable,
-follow [setup](../setup/SKILL.md).
+Use the `intent-reviewer` role for intent gaps. Never delegate around a refusal
+from that command. If a role is unconfirmed or its target is unavailable, follow
+[setup](../setup/SKILL.md#choose-the-models). Only work that needs that role
+waits.
+
+Start every new task on the primary. Switch to the role's confirmed fallback
+only when the provider explicitly reports that the primary has no usage left and
+T3 can run the fallback. Get it by adding `--fallback quota-exhausted` to the
+same command, which trusts your reading of that report. Switch at most once per
+task. Errors, timeouts, failed checks and review findings never count. Tell the
+user in the next update and record the role, both models and the provider's
+report in the handoff. Without a confirmed usable fallback, or if it runs out
+too, ask the user.
+
+A fallback reviewer or verifier must still be a fresh worker that did not
+implement the change.
 
 Tell each worker to read [worker.md](worker.md) first. Give scope,
 constraints, the intent records, the user's original decisions, the outcomes,

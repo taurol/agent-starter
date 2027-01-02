@@ -1,10 +1,18 @@
+mod answer;
+pub mod intent;
+pub mod settlement;
+
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
+use std::fmt;
 use std::fs::{self, File};
 use std::io::{self, ErrorKind, Write};
 use std::path::{Path, PathBuf};
+use std::process::Command;
 
 pub const CONFIG: &str = ".agents/roles.toml";
+
+const CHOSEN: &str = "chosen.toml";
 
 pub type Selections = BTreeMap<String, Selection>;
 
@@ -39,6 +47,16 @@ impl Selection {
             return Err("a DeepSeek model needs effort high, xhigh or max".into());
         }
         Ok(())
+    }
+}
+
+impl fmt::Display for Selection {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "{} {}, ", self.provider, self.model)?;
+        match (&self.option, &self.effort) {
+            (Some(option), Some(effort)) => write!(f, "{option}={effort}"),
+            _ => write!(f, "no effort set"),
+        }
     }
 }
 
@@ -174,25 +192,52 @@ pub fn project(text: &str) -> Result<Selections, String> {
     Ok(selections)
 }
 
-fn overrides(path: &Path) -> Result<Selections, String> {
-    let error = |e: String| format!("{}: {e}", path.display());
-    let text = match fs::read_to_string(path) {
-        Err(e) if e.kind() == ErrorKind::NotFound => String::new(),
-        text => text.map_err(|e| error(e.to_string()))?,
+pub fn git(args: &[&str]) -> Result<Vec<u8>, String> {
+    let output = Command::new("git")
+        .args(args)
+        .output()
+        .map_err(|e| format!("cannot run git: {e}"))?;
+    if !output.status.success() {
+        return Err(String::from_utf8_lossy(&output.stderr).trim().to_owned());
+    }
+    Ok(output.stdout)
+}
+
+fn read(path: &Path) -> Result<toml::Table, String> {
+    match fs::read_to_string(path) {
+        Err(e) if e.kind() == ErrorKind::NotFound => Ok(toml::Table::new()),
+        Err(e) => Err(format!("{}: {e}", path.display())),
+        Ok(text) => toml::from_str(&text).map_err(|e| format!("{}: {e}", path.display())),
+    }
+}
+
+fn save(path: &Path, value: &impl Serialize) -> Result<(), String> {
+    let text = toml::to_string(value).map_err(|e| e.to_string())?;
+    let write = || -> io::Result<()> {
+        let directory = path.parent().ok_or(ErrorKind::InvalidInput)?;
+        fs::create_dir_all(directory)?;
+        let mut file = tempfile::NamedTempFile::new_in(directory)?;
+        file.write_all(text.as_bytes())?;
+        file.as_file().sync_all()?;
+        file.persist(path)?;
+        File::open(directory)?.sync_all()
     };
-    let table: toml::Table = toml::from_str(&text).map_err(|e| error(e.to_string()))?;
-    table
-        .into_iter()
-        .map(|(role, value)| {
-            let selection: Selection = value
-                .try_into()
-                .map_err(|e| error(format!("{role}: {e}")))?;
-            selection
-                .check()
-                .map_err(|e| error(format!("{role}: {e}")))?;
-            Ok((role, selection))
-        })
-        .collect()
+    write().map_err(|e| format!("{}: {e}", path.display()))
+}
+
+pub fn lock(common: &Path) -> Result<File, String> {
+    let path = common.join("agents/lock");
+    let open = || -> io::Result<File> {
+        fs::create_dir_all(common.join("agents"))?;
+        let file = File::create(&path)?;
+        file.lock()?;
+        Ok(file)
+    };
+    open().map_err(|e| format!("{}: {e}", path.display()))
+}
+
+pub fn chosen(common: &Path) -> Result<toml::Table, String> {
+    read(&common.join("agents").join(CHOSEN))
 }
 
 pub struct Local {
@@ -201,20 +246,37 @@ pub struct Local {
 }
 
 impl Local {
-    pub fn path(common: &Path) -> PathBuf {
+    pub fn primaries(common: &Path) -> Result<Self, String> {
+        Self::read(Self::primary_path(common))
+    }
+
+    pub fn fallbacks(common: &Path) -> Result<Self, String> {
+        Self::read(Self::fallback_path(common))
+    }
+
+    pub fn primary_path(common: &Path) -> PathBuf {
         common.join("agents/roles.toml")
     }
 
-    pub fn read(common: &Path) -> Result<Self, String> {
-        let path = Self::path(common);
-        let roles = overrides(&path)?;
+    pub fn fallback_path(common: &Path) -> PathBuf {
+        common.join("agents/fallbacks.toml")
+    }
+
+    fn read(path: PathBuf) -> Result<Self, String> {
+        let mut roles = Selections::new();
+        for (role, value) in read(&path)? {
+            let error = |e: String| format!("{}: {role}: {e}", path.display());
+            let selection: Selection = value.try_into().map_err(|e| error(format!("{e}")))?;
+            selection.check().map_err(error)?;
+            roles.insert(role, selection);
+        }
         Ok(Self { path, roles })
     }
 
     pub fn require_defined(&self, defined: impl Fn(&str) -> bool) -> Result<(), String> {
         match self.roles.keys().find(|role| !defined(role)) {
             Some(role) => Err(format!(
-                "{}: role {role:?} is not defined in {CONFIG}",
+                "{}: role {role:?} is not defined in {CONFIG} and was never chosen in another worktree",
                 self.path.display()
             )),
             None => Ok(()),
@@ -223,28 +285,21 @@ impl Local {
 
     pub fn set(&mut self, role: &str, selection: Selection) -> Result<(), String> {
         selection.check().map_err(|e| format!("{role}: {e}"))?;
+        let chosen = self.path.with_file_name(CHOSEN);
+        let mut roles = read(&chosen)?;
+        roles.insert(role.into(), true.into());
+        save(&chosen, &roles)?;
         self.roles.insert(role.into(), selection);
-        self.save()
+        save(&self.path, &self.roles)
     }
 
-    pub fn reset(&mut self, role: &str) -> Result<(), String> {
+    pub fn remove(&mut self, role: &str) -> Result<(), String> {
         if self.roles.remove(role).is_none() {
-            return Err(format!("role {role:?} has no local override"));
+            return Err(format!(
+                "role {role:?} has no entry in {}",
+                self.path.display()
+            ));
         }
-        self.save()
-    }
-
-    fn save(&self) -> Result<(), String> {
-        let text = toml::to_string(&self.roles).map_err(|e| e.to_string())?;
-        let write = || -> io::Result<()> {
-            let directory = self.path.parent().ok_or(ErrorKind::InvalidInput)?;
-            fs::create_dir_all(directory)?;
-            let mut file = tempfile::NamedTempFile::new_in(directory)?;
-            file.write_all(text.as_bytes())?;
-            file.as_file().sync_all()?;
-            file.persist(&self.path)?;
-            File::open(directory)?.sync_all()
-        };
-        write().map_err(|e| format!("{}: {e}", self.path.display()))
+        save(&self.path, &self.roles)
     }
 }
