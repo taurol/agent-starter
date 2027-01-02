@@ -16,7 +16,10 @@ and interactions, including failures.>
 ## Success
 
 <Project: overall product outcomes. Feature: observable acceptance criteria.
-Name any that only the user can judge.>
+All must hold before release unless listed below. Name any that only the user
+can judge.>
+
+<After release, if agreed: what to observe, who judges it and when.>
 
 ## Exclusions
 
