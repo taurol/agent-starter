@@ -31,8 +31,10 @@ unaffected work meanwhile.
 ## Explore
 
 Separate the user's decisions from assumptions. Test consequential assumptions
-in small, isolated experiments. Ask independent questions together, each with
-your recommendation.
+with the least expensive credible evidence, and dig deeper only while the
+answer could change the decision. Prototype or compare rival approaches only
+when that helps settle it, isolated from the real work. Ask independent
+questions together, each with your recommendation.
 
 Settle architecture separately from product intent. For each open structural
 choice, name its assumptions, a scenario that breaks it and what would then be
@@ -51,12 +53,17 @@ waiting to be asked:
   any agreed promise it drops or narrows.
 - What will be built now, and what will not.
 - How each outcome will be shown, and which ones only the user can judge.
+- Which outcomes must hold before release, and which can only be judged from
+  evidence after it. For each later one, say what to observe, who judges it
+  and when.
 
 Agreement in any words covers everything proposed. Silence is not agreement,
 and agreement to part covers only that part. A clear correction settles what it
-explicitly changes. Show the exact changes and any weakened promise before
-saving. Ask only about remaining choices. Only the lead saves intent. Only the
-user can change what was agreed.
+explicitly changes. If it also adds or weakens other behavior, settle that
+first, even when asked to keep working. Show the exact changes and any weakened
+promise before saving. Ask only about remaining choices. Only the lead saves
+intent. Only the user can change what was agreed, including moving a release
+criterion to after release.
 
 ## Save intent
 

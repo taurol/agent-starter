@@ -9,6 +9,11 @@ For each promise, ask what you would observe if it were false, then try to
 observe it. Design the tests from the promises, not from the implementation.
 Start with the most consequential plausible failures.
 
+Use the smallest check that could disprove each outcome, at the surface where
+it matters and on the exact commit. Decide the depth yourself, and go deeper
+with risk, uncertainty or a failure. Before expensive parallel runs, count
+nested workers and shared resources.
+
 Use [deterministic simulation](simulation.md) where a failure depends on
 timing, order or crashes that ordinary tests cannot control.
 
@@ -52,6 +57,7 @@ Give each outcome's commit, steps, observation and result: pass, fail or
 unknown. Mark reused evidence with its original commit and your reason. A
 setup error is unknown. For each pass, name what would have shown the promise
 to be false. Include failures that a retry passed. Mark each finding as
-blocking or as one that can wait.
+blocking or as one that can wait. Report an agreed later observation as
+pending, unless it is already known to fail.
 
 Never weaken an outcome or fix the implementation yourself.
